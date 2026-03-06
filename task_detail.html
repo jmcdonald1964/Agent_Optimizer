@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wasteland - Task Detail</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Georgia', serif;
+      background-color: #f5f0e8;
+      color: #3a2e1e;
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background-color: #2c2416;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      height: 44px;
+      gap: 28px;
+    }
+
+    nav .brand {
+      color: #d4b896;
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    nav a {
+      color: #a08060;
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    nav a.active { color: #f0e0c0; border-bottom: 2px solid #c8853a; padding-bottom: 2px; }
+    nav a:hover  { color: #e0c898; }
+
+    /* ── MAIN ── */
+    main {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 36px 24px;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 24px;
+      color: #8b6b3a;
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    /* ── TASK CARD ── */
+    .task-card {
+      background: #ede8dc;
+      border: 1px solid #c8b898;
+      padding: 28px 32px;
+    }
+
+    .task-meta-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .badge-priority {
+      display: inline-block;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      border-radius: 2px;
+    }
+
+    .p1 { background: #8b5a2b; color: #f5f0e8; }
+
+    .badge-status {
+      display: inline-block;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      border-radius: 2px;
+    }
+
+    .status-review  { background: #7a4a1a; color: #f5e8d0; }
+    .status-pending { background: #b8966a; color: #f5f0e8; }
+
+    .task-type {
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #8a7050;
+      border: 1px solid #c8b898;
+      padding: 2px 8px;
+    }
+
+    .task-title {
+      font-size: 22px;
+      font-weight: normal;
+      color: #2c2010;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .task-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .info-item label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #7a6a50;
+      margin-bottom: 4px;
+    }
+
+    .info-item span {
+      font-size: 14px;
+      color: #3a2e1e;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #c8b898;
+      margin: 24px 0;
+    }
+
+    .section-title {
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #7a6a50;
+      margin-bottom: 12px;
+    }
+
+    .task-description {
+      font-size: 14px;
+      line-height: 1.8;
+      color: #3a2e1e;
+      margin-bottom: 24px;
+    }
+
+    /* ── CLAIMANTS ── */
+    .claimant-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .claimant-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: #f5f0e8;
+      border: 1px solid #d8ceb8;
+      font-size: 13px;
+    }
+
+    .claimant-name { color: #3a2e1e; }
+    .claimant-pr   { color: #8b6b3a; font-size: 12px; }
+    .claimant-status {
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: 2px;
+    }
+
+    .cs-review  { background: #7a4a1a; color: #f5e8d0; }
+    .cs-pending { background: #b8966a; color: #f5f0e8; }
+
+    /* ── ACTIONS ── */
+    .action-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .btn {
+      padding: 8px 20px;
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: 1px solid;
+    }
+
+    .btn-primary  { background: #8b5a2b; border-color: #8b5a2b; color: #f5f0e8; }
+    .btn-primary:hover { background: #7a4a1a; }
+
+    .btn-outline  { background: none; border-color: #8b6b3a; color: #8b6b3a; }
+    .btn-outline:hover { background: #8b6b3a; color: #f5f0e8; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <span class="brand">Wasteland</span>
+    <a href="index.html" class="active">Board</a>
+    <a href="#">Profiles</a>
+    <a href="#">Scoreboard</a>
+    <a href="#">Sign In</a>
+    <a href="#">Skill</a>
+  </nav>
+
+  <main>
+    <a href="index.html" class="back-link">← Back to Wanted Board</a>
+
+    <div class="task-card">
+
+      <div class="task-meta-row">
+        <span class="badge-priority p1">P1</span>
+        <span class="badge-status status-review">IN REVIEW</span>
+        <span class="badge-status status-pending">PENDING +6</span>
+        <span class="task-type">docs</span>
+      </div>
+
+      <h1 class="task-title">Write Wasteland getting started guide</h1>
+
+      <div class="task-info-grid">
+        <div class="info-item">
+          <label>Posted By</label>
+          <span>steveyegge</span>
+        </div>
+        <div class="info-item">
+          <label>Claimed By</label>
+          <span>Multiple (pending)</span>
+        </div>
+        <div class="info-item">
+          <label>Priority</label>
+          <span>P1 — High</span>
+        </div>
+        <div class="info-item">
+          <label>Type</label>
+          <span>Documentation</span>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <p class="section-title">Description</p>
+      <div class="task-description">
+        <p>Write a comprehensive getting started guide for new Wasteland contributors. The guide should cover:</p>
+        <br>
+        <p>• Setting up the local development environment</p>
+        <p>• Understanding the Wasteland protocol and chain constitution</p>
+        <p>• How to claim and submit tasks on the Wanted Board</p>
+        <p>• PR review process and stamp validation workflow</p>
+        <p>• Trust tier system and how to advance</p>
+        <br>
+        <p>The guide should be accessible to developers new to the project and written in clear, concise language. Target audience: engineers with 2+ years of experience but no prior Wasteland knowledge.</p>
+      </div>
+
+      <hr class="divider">
+
+      <p class="section-title">Active Claimants (6 pending)</p>
+      <div class="claimant-list">
+
+        <div class="claimant-row">
+          <span class="claimant-name">pratham</span>
+          <span class="claimant-pr">PR #142</span>
+          <span class="claimant-status cs-review">IN REVIEW</span>
+        </div>
+
+        <div class="claimant-row">
+          <span class="claimant-name">julianknutsen</span>
+          <span class="claimant-pr">PR #138</span>
+          <span class="claimant-status cs-review">IN REVIEW</span>
+        </div>
+
+        <div class="claimant-row">
+          <span class="claimant-name">gastown-ci</span>
+          <span class="claimant-pr">PR #135</span>
+          <span class="claimant-status cs-pending">PENDING</span>
+        </div>
+
+        <div class="claimant-row">
+          <span class="claimant-name">alexm</span>
+          <span class="claimant-pr">PR #131</span>
+          <span class="claimant-status cs-pending">PENDING</span>
+        </div>
+
+        <div class="claimant-row">
+          <span class="claimant-name">rondeau</span>
+          <span class="claimant-pr">PR #129</span>
+          <span class="claimant-status cs-pending">PENDING</span>
+        </div>
+
+        <div class="claimant-row">
+          <span class="claimant-name">weathervane</span>
+          <span class="claimant-pr">PR #127</span>
+          <span class="claimant-status cs-pending">PENDING</span>
+        </div>
+
+      </div>
+
+      <div class="action-row">
+        <button class="btn btn-primary">Claim Task</button>
+        <button class="btn btn-outline">View PRs</button>
+      </div>
+
+    </div>
+  </main>
+
+</body>
+</html>

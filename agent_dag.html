@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Studio - Agent Graph</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8f9fa;
+      color: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── TOP NAV ── */
+    nav {
+      background-color: #0f172a;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      height: 48px;
+      gap: 32px;
+      flex-shrink: 0;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    nav .brand {
+      color: #f1f5f9;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    nav a {
+      color: #64748b;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 4px 0;
+      transition: color 0.15s;
+    }
+
+    nav a.active { color: #f1f5f9; border-bottom: 2px solid #6366f1; }
+    nav a:hover  { color: #cbd5e1; }
+
+    nav .nav-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-annotate {
+      background: none;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-annotate:hover { background: #1e293b; color: #f1f5f9; }
+
+    .btn-add {
+      background: #6366f1;
+      border: none;
+      color: #fff;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-add:hover { background: #4f46e5; }
+
+    /* ── RUN BADGE ── */
+    .run-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .run-badge .tag {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #a5b4fc;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── SUB-TAB BAR ── */
+    .sub-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+
+    .sub-tab {
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #64748b;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s;
+      white-space: nowrap;
+    }
+
+    .sub-tab.active { color: #0f172a; border-bottom-color: #6366f1; }
+    .sub-tab:hover  { color: #0f172a; }
+
+    /* ── LAYOUT ── */
+    .layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── DAG PANEL ── */
+    .dag-panel {
+      flex: 1;
+      background: #0f172a;
+      border-right: 1px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dag-panel svg {
+      width: 100%;
+      flex: 1;
+    }
+
+    .dag-zoom {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    /* ── RIGHT PANEL ── */
+    .right-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── PANEL TABS ── */
+    .panel-tabs {
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      background: #fff;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+
+    .panel-tab {
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #64748b;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .panel-tab.active { color: #0f172a; border-bottom-color: #6366f1; }
+    .panel-tab:hover  { color: #0f172a; }
+
+    .panel-tab .count {
+      background: #f1f5f9;
+      color: #64748b;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+
+    /* ── PANEL BODY ── */
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ── SECTION ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .section-title .chevron { color: #94a3b8; font-size: 11px; }
+
+    .section-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #64748b;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+    }
+    .icon-btn:hover { background: #f1f5f9; }
+
+    /* ── CODE BLOCK ── */
+    .code-block {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .code-lines {
+      padding: 14px 0;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      gap: 0;
+      font-size: 12px;
+      font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+      line-height: 1.7;
+      padding: 0 16px;
+    }
+
+    .line-num {
+      color: #334155;
+      min-width: 28px;
+      user-select: none;
+      text-align: right;
+      margin-right: 16px;
+    }
+
+    .line-code { color: #94a3b8; white-space: pre; }
+    .line-code .str  { color: #86efac; }
+    .line-code .key  { color: #7dd3fc; }
+    .line-code .punc { color: #64748b; }
+
+    /* ── OUTPUT BOX ── */
+    .output-box {
+      background: #f8f9fa;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.6;
+    }
+
+    .output-box .highlight { color: #0f172a; font-weight: 500; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAV -->
+  <nav>
+    <span class="brand">Agent Studio</span>
+    <a href="index.html">Board</a>
+    <a href="#">Profiles</a>
+    <a href="#">Scoreboard</a>
+    <a href="#">Sign In</a>
+    <a href="#" class="active">Skill</a>
+    <div class="nav-right">
+      <div class="run-badge">
+        <span class="tag">AGENT</span>
+        <span>AgentRun_New</span>
+        <span style="color:#334155">⎘</span>
+      </div>
+      <button class="btn-annotate">✏ Annotate</button>
+      <button class="btn-add">+ Add to</button>
+    </div>
+  </nav>
+
+  <!-- SUB-TABS -->
+  <div class="sub-tabs">
+    <div class="sub-tab">Trace Tree</div>
+    <div class="sub-tab active">Agent Graph</div>
+    <div class="sub-tab">Timeline</div>
+  </div>
+
+  <div class="layout">
+
+    <!-- DAG PANEL -->
+    <div class="dag-panel">
+      <svg viewBox="0 0 340 520" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- Connection lines -->
+        <!-- Start → AgentRun -->
+        <line x1="170" y1="72" x2="170" y2="148" stroke="#334155" stroke-width="2"/>
+        <!-- AgentRun → ChatCom -->
+        <line x1="155" y1="208" x2="90" y2="290" stroke="#334155" stroke-width="2"/>
+        <!-- AgentRun → Router_call -->
+        <line x1="170" y1="210" x2="170" y2="290" stroke="#334155" stroke-width="2"/>
+        <!-- AgentRun → Handle_t -->
+        <line x1="185" y1="208" x2="250" y2="290" stroke="#334155" stroke-width="2"/>
+        <!-- ChatCom → End -->
+        <line x1="90" y1="330" x2="155" y2="410" stroke="#334155" stroke-width="2"/>
+        <!-- Router_call → End -->
+        <line x1="170" y1="330" x2="170" y2="410" stroke="#334155" stroke-width="2"/>
+        <!-- Handle_t → End -->
+        <line x1="250" y1="330" x2="185" y2="410" stroke="#334155" stroke-width="2"/>
+
+        <!-- Start node -->
+        <circle cx="170" cy="52" r="32" fill="#166534" stroke="#22c55e" stroke-width="2"/>
+        <text x="170" y="56" text-anchor="middle" fill="#f0fdf4" font-size="12" font-weight="600" font-family="Inter,sans-serif">Start</text>
+
+        <!-- AgentRun node -->
+        <circle cx="170" cy="178" r="38" fill="#312e81" stroke="#6366f1" stroke-width="2"/>
+        <rect x="155" y="160" width="18" height="18" rx="3" fill="#6366f1" opacity="0.6"/>
+        <text x="170" y="198" text-anchor="middle" fill="#e0e7ff" font-size="11" font-weight="600" font-family="Inter,sans-serif">AgentRun...</text>
+
+        <!-- ChatCom node -->
+        <circle cx="90" cy="312" r="28" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+        <rect x="78" y="300" width="14" height="14" rx="2" fill="#64748b" opacity="0.7"/>
+        <text x="90" y="332" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="500" font-family="Inter,sans-serif">ChatCom...</text>
+
+        <!-- Router_call node -->
+        <circle cx="170" cy="312" r="28" fill="#1e3a5f" stroke="#3b82f6" stroke-width="2"/>
+        <rect x="158" y="300" width="14" height="14" rx="2" fill="#3b82f6" opacity="0.7"/>
+        <text x="170" y="332" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="500" font-family="Inter,sans-serif">Router_call</text>
+
+        <!-- Handle_t node -->
+        <circle cx="250" cy="312" r="28" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+        <rect x="238" y="300" width="14" height="14" rx="2" fill="#64748b" opacity="0.7"/>
+        <text x="250" y="332" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="500" font-family="Inter,sans-serif">Handle_t...</text>
+
+        <!-- End node -->
+        <circle cx="170" cy="432" r="28" fill="#450a0a" stroke="#dc2626" stroke-width="2"/>
+        <text x="170" y="437" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="600" font-family="Inter,sans-serif">End</text>
+
+      </svg>
+
+      <div class="dag-zoom">+</div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+
+      <!-- PANEL TABS -->
+      <div class="panel-tabs">
+        <div class="panel-tab active">Input / Output</div>
+        <div class="panel-tab">Evaluations <span class="count">0</span></div>
+        <div class="panel-tab">Annotations <span class="count">0</span></div>
+        <div class="panel-tab">Attributes</div>
+      </div>
+
+      <!-- PANEL BODY -->
+      <div class="panel-body">
+
+        <!-- INPUT -->
+        <div>
+          <div class="section-header">
+            <div class="section-title">
+              <span class="chevron">▼</span> Input
+            </div>
+            <div class="section-actions">
+              <button class="icon-btn">Pretty ⇅</button>
+              <button class="icon-btn">⎘</button>
+            </div>
+          </div>
+          <div class="code-block">
+            <div class="code-lines">
+              <div class="code-line"><span class="line-num">1</span><span class="line-code"><span class="punc">[</span></span></div>
+              <div class="code-line"><span class="line-num">2</span><span class="line-code">  <span class="punc">{</span></span></div>
+              <div class="code-line"><span class="line-num">3</span><span class="line-code">    <span class="key">"role"</span><span class="punc">:</span> <span class="str">"system"</span><span class="punc">,</span></span></div>
+              <div class="code-line"><span class="line-num">4</span><span class="line-code">    <span class="key">"content"</span><span class="punc">:</span> <span class="str">"You are a helpful weather assistant."</span></span></div>
+              <div class="code-line"><span class="line-num">5</span><span class="line-code">  <span class="punc">},</span></span></div>
+              <div class="code-line"><span class="line-num">6</span><span class="line-code">  <span class="punc">{</span></span></div>
+              <div class="code-line"><span class="line-num">7</span><span class="line-code">    <span class="key">"role"</span><span class="punc">:</span> <span class="str">"user"</span><span class="punc">,</span></span></div>
+              <div class="code-line"><span class="line-num">8</span><span class="line-code">    <span class="key">"content"</span><span class="punc">:</span> <span class="str">"What's the weather like in Kittery today?"</span></span></div>
+              <div class="code-line"><span class="line-num">9</span><span class="line-code">  <span class="punc">}</span></span></div>
+              <div class="code-line"><span class="line-num">10</span><span class="line-code"><span class="punc">]</span></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- OUTPUT -->
+        <div>
+          <div class="section-header">
+            <div class="section-title">
+              <span class="chevron">▼</span> Output
+            </div>
+            <div class="section-actions">
+              <button class="icon-btn">Pretty ⇅</button>
+              <button class="icon-btn">⎘</button>
+            </div>
+          </div>
+          <div class="output-box">
+            <span class="highlight">{"temperature":29.5,"response":</span>"The current temperature in Kittery, Maine is 29.5°C with a light wind speed of 6.9 meters per second."<span class="highlight">}</span>
+          </div>
+        </div>
+
+      </div><!-- /panel-body -->
+    </div><!-- /right-panel -->
+
+  </div><!-- /layout -->
+
+</body>
+</html>

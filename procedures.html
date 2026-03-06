@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Studio - Procedures</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8f9fa;
+      color: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── TOP NAV ── */
+    nav {
+      background-color: #0f172a;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      height: 48px;
+      gap: 32px;
+      flex-shrink: 0;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    nav .brand {
+      color: #f1f5f9;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    nav a {
+      color: #64748b;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 4px 0;
+      transition: color 0.15s;
+    }
+
+    nav a.active {
+      color: #f1f5f9;
+      border-bottom: 2px solid #6366f1;
+    }
+
+    nav a:hover { color: #cbd5e1; }
+
+    /* ── LAYOUT ── */
+    .layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── SIDEBAR ── */
+    aside {
+      width: 200px;
+      background-color: #fff;
+      border-right: 1px solid #e2e8f0;
+      padding: 12px 0;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #475569;
+      cursor: pointer;
+      transition: background 0.12s;
+      border-radius: 0;
+    }
+
+    .sidebar-item:hover { background: #f1f5f9; }
+
+    .sidebar-item.active {
+      background: #ede9fe;
+      color: #4f46e5;
+      font-weight: 600;
+    }
+
+    .sidebar-item .arrow {
+      font-size: 10px;
+      color: #94a3b8;
+    }
+
+    .sidebar-sub { padding-left: 16px; }
+
+    .sidebar-sub .sidebar-item {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .sidebar-section {
+      margin-top: 16px;
+      padding: 4px 16px;
+      font-size: 10px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    /* ── CONTENT AREA ── */
+    .content-wrap {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── MAIN EDITOR ── */
+    .editor {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── EDITOR TOOLBAR ── */
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 24px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .editor-toolbar h2 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #0f172a;
+      flex: 1;
+    }
+
+    .toolbar-badge {
+      font-size: 11px;
+      color: #64748b;
+      border: 1px solid #e2e8f0;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #f8f9fa;
+    }
+
+    .toolbar-unsaved {
+      font-size: 11px;
+      color: #f59e0b;
+    }
+
+    .btn {
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: 6px;
+      font-family: 'Inter', sans-serif;
+      border: 1px solid;
+    }
+
+    .btn-save {
+      background: none;
+      border-color: #e2e8f0;
+      color: #475569;
+    }
+    .btn-save:hover { background: #f1f5f9; }
+
+    .btn-run {
+      background: #6366f1;
+      border-color: #6366f1;
+      color: #fff;
+    }
+    .btn-run:hover { background: #4f46e5; border-color: #4f46e5; }
+
+    /* ── EDITOR BODY ── */
+    .editor-body {
+      padding: 28px 32px;
+      flex: 1;
+    }
+
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .trigger-box {
+      background: #f8faff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    .trigger-meta {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 16px;
+    }
+
+    .trigger-meta span { display: flex; align-items: center; gap: 4px; }
+
+    /* ── STEPS ── */
+    .steps { display: flex; flex-direction: column; gap: 0; }
+
+    .step {
+      display: flex;
+      gap: 14px;
+      padding: 12px 0;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .step-num {
+      font-size: 11px;
+      color: #94a3b8;
+      min-width: 20px;
+      padding-top: 2px;
+      text-align: right;
+      flex-shrink: 0;
+      font-weight: 500;
+    }
+
+    .step-body { flex: 1; }
+
+    .step-text {
+      font-size: 13px;
+      line-height: 1.7;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    /* ── SUB-STEPS ── */
+    .sub-steps { padding-left: 16px; }
+
+    .sub-step {
+      display: flex;
+      gap: 10px;
+      padding: 6px 0;
+      border-left: 2px solid #e2e8f0;
+      padding-left: 12px;
+      margin-bottom: 4px;
+    }
+
+    .sub-step-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      height: fit-content;
+      margin-top: 2px;
+    }
+
+    .label-if   { background: #ede9fe; color: #5b21b6; }
+    .label-else { background: #dbeafe; color: #1e40af; }
+
+    .sub-step-body { flex: 1; }
+
+    .sub-step-text {
+      font-size: 12px;
+      line-height: 1.6;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+
+    .sub-step-condition {
+      font-size: 11px;
+      color: #64748b;
+      font-style: italic;
+      margin-bottom: 6px;
+    }
+
+    .end-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #fee2e2;
+      color: #991b1b;
+      margin-top: 4px;
+    }
+
+    .end-tag::before { content: "✕"; font-size: 9px; }
+
+    /* ── RIGHT PANEL ── */
+    .right-panel {
+      width: 260px;
+      border-left: 1px solid #e2e8f0;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .panel-tabs {
+      display: flex;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .panel-tab {
+      flex: 1;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+      cursor: pointer;
+      color: #94a3b8;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s;
+    }
+
+    .panel-tab.active {
+      color: #0f172a;
+      border-bottom-color: #6366f1;
+    }
+
+    .panel-body { padding: 16px; flex: 1; overflow-y: auto; }
+
+    .panel-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .btn-new {
+      background: #6366f1;
+      border: none;
+      color: #fff;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-new:hover { background: #4f46e5; }
+
+    .btn-stop {
+      background: none;
+      border: 1px solid #e2e8f0;
+      color: #64748b;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-stop:hover { background: #f1f5f9; }
+
+    /* ── SIM CARDS ── */
+    .sim-card {
+      background: #f8f9fa;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .sim-card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .sim-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #475569;
+    }
+
+    .sim-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-queued  { background: #f59e0b; }
+    .dot-running { background: #6366f1; }
+    .dot-pass    { background: #22c55e; }
+
+    .sim-time {
+      font-size: 10px;
+      color: #94a3b8;
+      margin-left: auto;
+    }
+
+    .sim-action {
+      margin-left: auto;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #94a3b8;
+      font-size: 14px;
+      padding: 0 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAV -->
+  <nav>
+    <span class="brand">Agent Studio</span>
+    <a href="index.html">Board</a>
+    <a href="#">Profiles</a>
+    <a href="#">Scoreboard</a>
+    <a href="#">Sign In</a>
+    <a href="#" class="active">Skill</a>
+  </nav>
+
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside>
+      <div class="sidebar-item">Analyze <span class="arrow">›</span></div>
+
+      <div class="sidebar-item">Train <span class="arrow">›</span></div>
+      <div class="sidebar-sub">
+        <div class="sidebar-item">Content</div>
+        <div class="sidebar-item">Guidance</div>
+        <div class="sidebar-item">Attributes</div>
+        <div class="sidebar-item">Escalation</div>
+        <div class="sidebar-item active">Procedures</div>
+      </div>
+
+      <div class="sidebar-item">Test <span class="arrow">›</span></div>
+      <div class="sidebar-item">Deploy <span class="arrow">›</span></div>
+      <div class="sidebar-item">Settings <span class="arrow">›</span></div>
+      <div class="sidebar-item">Changelog <span class="arrow">›</span></div>
+
+      <div class="sidebar-section">Workflows</div>
+      <div class="sidebar-item">Simple automations</div>
+    </aside>
+
+    <!-- MAIN + RIGHT PANEL -->
+    <div class="content-wrap">
+
+      <!-- EDITOR -->
+      <div class="editor">
+
+        <!-- TOOLBAR -->
+        <div class="editor-toolbar">
+          <h2>Book a Demo Appointment</h2>
+          <span class="toolbar-badge">Draft</span>
+          <span class="toolbar-unsaved">Unsaved changes ●</span>
+          <button class="btn btn-save">Save</button>
+          <button class="btn btn-run">▶ Run</button>
+        </div>
+
+        <!-- BODY -->
+        <div class="editor-body">
+
+          <p class="section-label">When to use this procedure</p>
+
+          <div class="trigger-box">
+            Trigger if the customer is trying to schedule/book a demo appointment and needs help choosing or validating a date, or needs the booking link to proceed.
+          </div>
+          <div class="trigger-meta">
+            <span>≡ Train on examples (20)</span>
+            <span>@ Everyone on Web, Email</span>
+          </div>
+
+          <div class="steps">
+
+            <!-- STEP 1 -->
+            <div class="step">
+              <div class="step-num">1.</div>
+              <div class="step-body">
+                <div class="step-text">
+                  Ask the customer what date they would like to book their demo appointment for.
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div class="step">
+              <div class="step-num">2.</div>
+              <div class="step-body">
+                <div class="step-text">
+                  Interpret the customer's reply as a calendar date in the customer's local timezone (using conversation context to infer timezone when possible). If the response is ambiguous or not a date, ask them to clarify using exactly: "I'm sorry, I didn't quite catch the date. Could you please let me know which specific day you'd like to meet? (e.g., 'this Friday' or 'MM/DD/YYYY')"
+                </div>
+
+                <div class="sub-steps">
+
+                  <!-- 2.1 IF -->
+                  <div class="sub-step">
+                    <span class="sub-step-label label-if">IF</span>
+                    <div class="sub-step-body">
+                      <div class="sub-step-condition">the provided date is in the past based on the customer's local timezone</div>
+                      <div class="sub-step-text">Inform the customer that you cannot book appointments in the past.</div>
+                      <span class="end-tag">End</span>
+                    </div>
+                  </div>
+
+                  <!-- 2.2 ELSE IF -->
+                  <div class="sub-step">
+                    <span class="sub-step-label label-else">ELSE IF</span>
+                    <div class="sub-step-body">
+                      <div class="sub-step-condition">the provided date is more than 7 days ahead of today (not including today) based on the customer's local timezone</div>
+                      <div class="sub-step-text">Tell the customer that booking slots are only opened one week in advance.</div>
+                      <span class="end-tag">End</span>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div class="step">
+              <div class="step-num">3.</div>
+              <div class="step-body">
+                <div class="step-text">
+                  If the provided date is valid, send the customer the booking link for their preferred date along with a confirmation summary of the appointment details.
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 4 -->
+            <div class="step">
+              <div class="step-num">4.</div>
+              <div class="step-body">
+                <div class="step-text">
+                  Ask if there is anything else you can help them with. If not, close the conversation politely.
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /steps -->
+        </div><!-- /editor-body -->
+      </div><!-- /editor -->
+
+      <!-- RIGHT PANEL -->
+      <div class="right-panel">
+        <div class="panel-tabs">
+          <div class="panel-tab">Preview</div>
+          <div class="panel-tab active">Simulations</div>
+        </div>
+
+        <div class="panel-body">
+          <div class="panel-actions">
+            <button class="btn-new">+ New</button>
+            <button class="btn-stop">■ Stop all</button>
+          </div>
+
+          <!-- Sim card 1 -->
+          <div class="sim-card">
+            <div class="sim-card-title">Date in the past</div>
+            <div class="sim-status">
+              <div class="sim-dot dot-queued"></div>
+              <span>Queued</span>
+              <span class="sim-time">2 mins ago</span>
+              <button class="sim-action">⋯</button>
+            </div>
+          </div>
+
+          <!-- Sim card 2 -->
+          <div class="sim-card">
+            <div class="sim-card-title">Date more than 7 days ahead</div>
+            <div class="sim-status">
+              <div class="sim-dot dot-running"></div>
+              <span>Running</span>
+              <span class="sim-time"></span>
+              <button class="sim-action">⋯</button>
+            </div>
+          </div>
+
+          <!-- Sim card 3 -->
+          <div class="sim-card">
+            <div class="sim-card-title">Valid date within 7 days</div>
+            <div class="sim-status">
+              <div class="sim-dot dot-pass"></div>
+              <span>✓ Pass</span>
+              <span class="sim-time">2 mins ago</span>
+              <button class="sim-action">▶</button>
+            </div>
+          </div>
+
+        </div>
+      </div><!-- /right-panel -->
+
+    </div><!-- /content-wrap -->
+  </div><!-- /layout -->
+
+</body>
+</html>
